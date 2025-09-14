@@ -1,0 +1,895 @@
+@import 'leaflet/dist/leaflet.css';
+/* rest of your styles */
+:root{
+  --primary: #0b5cff;
+  --muted: #6b7280;
+  --bg: #f6f8fb;
+}
+body { margin: 0; font-family: Inter, Arial, sans-serif; background: var(--bg); color: #111; }
+.app { min-height: 100vh; display:flex; flex-direction:column; }
+header, footer { background: #fff; box-shadow: 0 1px 6px rgba(11,92,255,0.06); }
+.container { max-width:1100px; margin:0 auto; padding: 12px 16px; }
+h1,h2 { color: var(--primary); }
+.card { background:#fff; border-radius:8px; padding:12px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); margin-bottom:12px; }
+button { background:var(--primary); color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; }
+input, textarea, select { padding:8px; border-radius:6px; border:1px solid #e5e7eb; width:100%; box-sizing:border-box; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap:12px; }
+.small { font-size:0.9rem; color:var(--muted); }
+.link { color:var(--primary); text-decoration:none; }
+.footer {
+  margin-top: auto;
+  background-color: #1a202c; /* Dark, but not black */
+  color: #a0aec0; /* Lighter text color for contrast */
+  padding: 2.5rem 1rem; /* Increased padding for more breathing room */
+  border-top: 1px solid #2d3748; /* Subtle, dark border */
+}
+
+.footer-content {
+  max-width: 1200px; /* Constrain width for larger screens */
+  margin: 0 auto; /* Center the content */
+  display: flex;
+  flex-direction: column; /* Stack items vertically on small screens */
+  text-align: center;
+  gap: 1rem; /* Add space between elements */
+}
+
+@media (min-width: 768px) {
+  .footer-content {
+    flex-direction: row; /* Arrange side-by-side on larger screens */
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+  }
+}
+
+.small {
+  font-size: 0.9rem;
+  font-family: 'Segoe UI', Roboto, sans-serif; /* A clean, modern font */
+  color: #a0aec0; /* Consistent color for small text */
+  transition: color 0.3s ease; /* Smooth transition for hover effects */
+}
+.header {
+  background-color: #ffffff; /* A clean white background */
+  border-bottom: 1px solid #e9ecef; /* A subtle bottom border */
+  padding: 1rem 0;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05); /* Soft shadow for a lifted effect */
+}
+
+.header .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #007bff; /* Primary blue color */
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.logo:hover {
+  color: #0056b3; /* Darker shade on hover */
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  gap: 1.5rem; /* Increased spacing between links */
+}
+
+.nav-links li {
+  margin: 0;
+}
+
+.nav-links a,
+.nav-links button {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #343a40; /* Dark text color */
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.nav-links a:hover {
+  color: #007bff; /* Primary color on hover */
+}
+
+.button,
+.button-secondary {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.button {
+  background-color: #007bff;
+  color: #ffffff;
+  border: none;
+}
+
+.button:hover {
+  background-color: #0056b3;
+}
+
+.button-secondary {
+  background-color: transparent;
+  color: #007bff;
+  border: 1px solid #007bff;
+}
+
+.button-secondary:hover {
+  background-color: #007bff;
+  color: #ffffff;
+}
+
+/* --- Responsive Styles --- */
+@media (max-width: 768px) {
+  .header .container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .nav-links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}
+.image-360-container {
+  height: 360px;
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%; /* Ensures it fills its parent container */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Adds a subtle shadow */
+}
+.map-container {
+  width: 100%;
+  height: 400px; /* Use a fixed height to prevent the map from collapsing */
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+/* Container and Heading Styles */
+.admin-dashboard-container {
+  padding: 2rem 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.admin-dashboard-container h1 {
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: #007bff;
+  margin-bottom: 0.5rem;
+}
+
+.admin-dashboard-container .small {
+  color: #6c757d;
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Status Message */
+.status-message {
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+  border: 1px solid;
+  background-color: #f8d7da;
+  color: #721c24;
+  border-color: #f5c6cb;
+}
+
+/* Grid Layout for Listings */
+.listings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Listing Card Styles */
+.listing-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  display: flex;
+  flex-direction: column;
+}
+
+.listing-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.listing-card h3 {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: #343a40;
+}
+
+.listing-card .small {
+  font-size: 0.85rem;
+  color: #6c757d;
+  margin-bottom: 1rem;
+}
+
+.listing-card p {
+  font-size: 1rem;
+  color: #495057;
+  flex-grow: 1; /* Allows description to take up available space */
+}
+
+/* Button Styling */
+.verify-button {
+  background-color: #28a745;
+  color: #ffffff;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 1.5rem;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.verify-button:hover {
+  background-color: #218838;
+}
+
+/* Empty State Styling */
+.no-listings-message {
+  text-align: center;
+  font-size: 1.1rem;
+  color: #6c757d;
+  padding: 2rem;
+  border: 2px dashed #e9ecef;
+  border-radius: 8px;
+}
+/* Main Chatbot Card */
+.chatbot-card {
+  display: flex;
+  flex-direction: column;
+  height: 60vh;
+  border-radius: 12px;
+  background-color: #f0f2f5;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  overflow: hidden; /* Ensures bubbles don't overflow the rounded corners */
+}
+
+/* Messages Container */
+.messages-container {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Individual Message Bubble Wrapper */
+.message-bubble-wrapper {
+  display: flex;
+}
+
+/* Styling for user messages (right-aligned) */
+.message-bubble-wrapper.user {
+  justify-content: flex-end;
+}
+
+/* Styling for bot messages (left-aligned) */
+.message-bubble-wrapper.bot {
+  justify-content: flex-start;
+}
+
+/* Message Bubble */
+.message-bubble {
+  padding: 0.75rem 1rem;
+  border-radius: 20px;
+  max-width: 80%;
+  word-wrap: break-word; /* Prevents long words from breaking layout */
+}
+
+/* User's Message Bubble */
+.message-bubble-wrapper.user .message-bubble {
+  background-color: #007bff;
+  color: #fff;
+  border-bottom-right-radius: 4px; /* Flatter edge on the bottom right */
+}
+
+/* Bot's Message Bubble */
+.message-bubble-wrapper.bot .message-bubble {
+  background-color: #e9ecef;
+  color: #343a40;
+  border-bottom-left-radius: 4px; /* Flatter edge on the bottom left */
+}
+
+/* Typing Indicator */
+.typing-indicator {
+  font-style: italic;
+  color: #6c757d;
+  text-align: left;
+  padding-left: 1rem;
+  animation: pulse 1.5s infinite ease-in-out;
+}
+
+/* Input Area */
+.input-area {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-top: 1px solid #e9ecef;
+  background-color: #fff;
+}
+
+.input-area input {
+  flex-grow: 1;
+  border: 1px solid #ced4da;
+  border-radius: 20px;
+  padding: 0.75rem 1rem;
+}
+
+.input-area button {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 20px;
+  background-color: #007bff;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.input-area button:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+.input-area button:disabled {
+  background-color: #adb5bd;
+  cursor: not-allowed;
+}
+
+/* Pulse animation for typing indicator */
+@keyframes pulse {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+/* Destination Page Specific Styles */
+.destination-page {
+  padding: 2rem 1rem;
+}
+
+/* Main Destination Card */
+.destination-details {
+  background-color: #fff;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+/* Headings and Text */
+.destination-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #343a40;
+  margin-bottom: 0.5rem;
+}
+
+.destination-short-desc {
+  font-size: 1.1rem;
+  color: #6c757d;
+  margin-bottom: 1rem;
+}
+
+.destination-long-desc {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: #495057;
+  margin-bottom: 2rem;
+}
+
+/* Location Section */
+.destination-location {
+  margin-top: 2rem;
+}
+
+.location-heading {
+  font-size: 1.5rem;
+  color: #007bff;
+  margin-bottom: 1rem;
+}
+
+/* Action Links and Buttons */
+.action-links {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: flex-end; /* Align link to the right */
+}
+
+.link {
+  font-weight: 600;
+  font-size: 1rem;
+  color: #007bff;
+  transition: color 0.2s ease-in-out;
+}
+
+.link:hover {
+  color: #0056b3;
+}
+
+/* Loading State */
+.loading-card {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #6c757d;
+  padding: 2rem;
+  border: 2px dashed #e9ecef;
+}
+/* Itinerary Form */
+.itinerary-form-card {
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.itinerary-form-card input[type="number"] {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  box-sizing: border-box;
+  font-size: 1rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+  color: #343a40;
+  margin-top: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.interest-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 400;
+  cursor: pointer;
+  background-color: #e9ecef;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.checkbox-label:hover {
+  background-color: #d1e7dd;
+}
+
+.checkbox-label input[type="checkbox"] {
+  margin-right: 0.5rem;
+}
+
+.generate-button {
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.generate-button:hover {
+  background-color: #0056b3;
+}
+
+/* Itinerary Results */
+.itinerary-results-card {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.itinerary-results-card h2 {
+  font-size: 2rem;
+  color: #343a40;
+  margin-bottom: 1rem;
+}
+
+.day-plan {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.day-plan:last-child {
+  border-bottom: none;
+}
+
+.day-plan h3 {
+  font-size: 1.5rem;
+  color: #007bff;
+  margin-bottom: 1rem;
+}
+
+.attraction-list {
+  list-style-type: none;
+  padding-left: 0;
+}
+
+.attraction-item {
+  background-color: #f8f9fa;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+/* Page-level styles */
+.listing-form-page {
+  padding: 2rem 1rem;
+}
+
+.form-card {
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  background-color: #fff;
+}
+
+/* Form layout and spacing */
+.listing-form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.form-group label {
+  font-weight: 600;
+  color: #495057;
+  display: block; /* Make label a block element for better spacing */
+  margin-bottom: 0.5rem;
+}
+
+/* Common input and select styling */
+.listing-form input,
+.listing-form textarea,
+.listing-form select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  box-sizing: border-box; /* Ensures padding and border are included in the element's total width and height */
+  font-size: 1rem;
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.listing-form input:focus,
+.listing-form textarea:focus,
+.listing-form select:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+}
+
+.listing-form textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* File input styling */
+.listing-form input[type="file"] {
+  border: 1px solid #ced4da;
+  padding: 0.5rem;
+  background-color: #f8f9fa;
+  cursor: pointer;
+}
+
+/* Button styling */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.button {
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.button:hover {
+  background-color: #0056b3;
+}
+/* Page-level container */
+.marketplace-page {
+  padding: 2rem 1rem;
+}
+
+.marketplace-page h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #343a40;
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: #6c757d;
+  margin-bottom: 2rem;
+}
+
+/* Listing Grid */
+.listing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+/* Individual Listing Card */
+.listing-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  display: flex;
+  flex-direction: column;
+}
+
+.listing-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.listing-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+}
+
+.card-content {
+  padding: 1.5rem;
+  flex-grow: 1; /* Allows content to push the footer to the bottom */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Card Text and Typography */
+.listing-card h3 {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: #343a40;
+}
+
+.category-price {
+  font-size: 0.95rem;
+  color: #6c757d;
+  margin-bottom: 1rem;
+}
+
+.listing-description {
+  font-size: 0.95rem;
+  color: #495057;
+  min-height: 45px;
+  flex-grow: 1;
+}
+
+/* Card Footer with actions */
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e9ecef;
+}
+
+.link {
+  font-weight: 600;
+  color: #007bff;
+  text-decoration: none;
+  transition: color 0.2s ease-in-out;
+}
+
+.link:hover {
+  color: #0056b3;
+}
+
+/* Status Badge */
+.status-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3rem 0.6rem;
+  border-radius: 20px;
+  text-transform: uppercase;
+}
+
+.status-badge.verified {
+  background-color: #d1e7dd;
+  color: #198754;
+}
+
+.status-badge.not-verified {
+  background-color: #f8d7da;
+  color: #dc3545;
+}
+/* Page-level styles */
+.login-page {
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login-page h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #343a40;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+/* Card container for the form */
+.login-card {
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  background-color: #fff;
+  width: 100%;
+  max-width: 400px; /* Constrains the form width on larger screens */
+}
+
+/* Form layout and spacing */
+.login-form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.form-group label {
+  font-weight: 600;
+  color: #495057;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+/* Input field styling */
+.login-form input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: 1rem;
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.login-form input:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+}
+
+/* Button styling */
+.button {
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%; /* Make the button full-width */
+  transition: background-color 0.2s ease-in-out;
+}
+
+.button:hover {
+  background-color: #0056b3;
+}
+/* Page-level styles */
+.register-page {
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.register-page h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #343a40;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+/* Card container for the form */
+.register-card {
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  background-color: #fff;
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Form layout and spacing */
+.register-form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.form-group label {
+  font-weight: 600;
+  color: #495057;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+/* Input and select styling */
+.register-form input,
+.register-form select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: 1rem;
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.register-form input:focus,
+.register-form select:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+}
+
+/* Button styling */
+.button {
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.button:hover {
+  background-color: #0056b3;
+}
